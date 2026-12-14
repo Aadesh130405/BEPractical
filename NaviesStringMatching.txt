@@ -1,0 +1,114 @@
+#include <stdio.h>
+#include <string.h>
+
+#define PRIME 101
+
+// Naive String Matching
+void naive(char text[], char pat[])
+{
+    int n = strlen(text);
+    int m = strlen(pat);
+
+    printf("\nNaive Matching:\n");
+
+    for (int i = 0; i <= n-m; i++)
+    {
+        int j;
+
+        for (j = 0; j < m; j++)
+        {
+            if (text[i+j] != pat[j])
+                break;
+        }
+
+        if (j == m)
+            printf("Pattern found at index %d\n", i);
+    }
+}
+
+// Rabin-Karp Algorithm
+void rabinKarp(char text[], char pat[])
+{
+    int n = strlen(text);
+    int m = strlen(pat);
+
+    int ph = 0, th = 0, h = 1;
+
+    printf("\nRabin-Karp Matching:\n");
+
+    for (int i = 0; i < m-1; i++)
+        h = (h * 256) % PRIME;
+
+    for (int i = 0; i < m; i++)
+    {
+        ph = (256 * ph + pat[i]) % PRIME;
+        th = (256 * th + text[i]) % PRIME;
+    }
+
+    for (int i = 0; i <= n-m; i++)
+    {
+        if (ph == th)
+        {
+            int j;
+
+            for (j = 0; j < m; j++)
+                if (text[i+j] != pat[j])
+                    break;
+
+            if (j == m)
+                printf("Pattern found at index %d\n", i);
+        }
+
+        if (i < n-m)
+        {
+            th = (256 * (th - text[i] * h)
+                  + text[i+m]) % PRIME;
+
+            if (th < 0)
+                th += PRIME;
+        }
+    }
+}
+
+int main()
+{
+    char text[100], pat[50];
+
+    printf("Enter text: ");
+    scanf("%99s", text);
+
+    printf("Enter pattern: ");
+    scanf("%49s", pat);
+
+    if (strlen(pat) > strlen(text))
+    {
+        printf("Pattern is longer than text");
+        return 0;
+    }
+
+    naive(text, pat);
+
+    rabinKarp(text, pat);
+
+    return 0;
+}
+
+Naive String Matching
+1. Accept text and pattern.
+2. Compare the pattern with the text from the current position.
+3. If all characters match, display the position.
+4. Otherwise, shift the pattern by one position.
+5. Repeat until the text ends.
+Rabin-Karp
+1. Calculate the hash value of the pattern.
+2. Calculate the hash value of the text window.
+3. Compare hash values.
+4. If hashes match, compare actual characters.
+5. Slide the window and calculate the next hash.
+6. Display matching positions.
+
+Algorithm	Best / Average TC	Worst TC	SC
+Naive	O(n) best	O(n × m)	O(1)
+Rabin-Karp	O(n + m) expected	O(n × m)	O(1)
+- n = Length of text.
+- m = Length of pattern.

@@ -1,0 +1,122 @@
+#include <stdio.h>
+
+#define INF 999999
+
+int n, cost[10][10];
+int visited[10];
+int minCost = INF;
+
+// Exact TSP - Brute Force
+void tspExact(int city, int count, int total)
+{
+    if (count == n)
+    {
+        total += cost[city][0];
+
+        if (total < minCost)
+            minCost = total;
+
+        return;
+    }
+
+    for (int i = 1; i < n; i++)
+    {
+        if (!visited[i])
+        {
+            visited[i] = 1;
+
+            tspExact(i, count+1,
+                     total + cost[city][i]);
+
+            visited[i] = 0;
+        }
+    }
+}
+
+// Approximation - Nearest Neighbour
+void tspApprox()
+{
+    int current = 0, total = 0;
+    int nearest;
+
+    for (int i = 0; i < n; i++)
+        visited[i] = 0;
+
+    visited[0] = 1;
+
+    printf("\nApproximate Path: 0 ");
+
+    for (int count = 1; count < n; count++)
+    {
+        nearest = -1;
+
+        for (int i = 0; i < n; i++)
+        {
+            if (!visited[i] &&
+                (nearest == -1 ||
+                 cost[current][i] < cost[current][nearest]))
+            {
+                nearest = i;
+            }
+        }
+
+        visited[nearest] = 1;
+
+        total += cost[current][nearest];
+
+        current = nearest;
+
+        printf("-> %d ", current);
+    }
+
+    total += cost[current][0];
+
+    printf("-> 0\n");
+
+    printf("Approximate Cost = %d\n", total);
+}
+
+int main()
+{
+    printf("Enter number of cities: ");
+    scanf("%d", &n);
+
+    if (n < 2 || n > 10)
+    {
+        printf("Invalid number of cities");
+        return 0;
+    }
+
+    printf("Enter cost matrix:\n");
+
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &cost[i][j]);
+
+    visited[0] = 1;
+
+    tspExact(0, 1, 0);
+
+    printf("\nExact Minimum Cost = %d\n", minCost);
+
+    tspApprox();
+
+    return 0;
+}
+. Exact Algorithm (Brute Force)
+1. Start from city 0.
+2. Generate all possible city visiting orders.
+3. Calculate the total travelling cost for each order.
+4. Return to the starting city.
+5. Select the minimum cost.
+6. Display the shortest path.
+B. Approximation Algorithm (Nearest Neighbour)
+1. Start from city 0.
+2. Find the nearest unvisited city.
+3. Visit that city.
+4. Repeat until all cities are visited.
+5. Return to the starting city.
+6. Display the approximate minimum cost.
+
+Brute Force	O(n!)	O(n)
+Nearest Neighbour	O(n²)	O(n)

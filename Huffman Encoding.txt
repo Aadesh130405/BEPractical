@@ -1,0 +1,105 @@
+#include <stdio.h>
+
+struct Node
+{
+    char ch;
+    int freq;
+    int left, right;
+};
+
+struct Node tree[100];
+int size = 0;
+
+void printCode(int root, char code[], int top)
+{
+    if (tree[root].left == -1 &&
+        tree[root].right == -1)
+    {
+        code[top] = '\0';
+        printf("%c : %s\n", tree[root].ch, code);
+        return;
+    }
+
+    code[top] = '0';
+    printCode(tree[root].left, code, top + 1);
+
+    code[top] = '1';
+    printCode(tree[root].right, code, top + 1);
+}
+
+int main()
+{
+    int n, i, j, min1, min2;
+    char code[100];
+
+    printf("Enter number of characters: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter character and frequency: ");
+        scanf(" %c %d", &tree[i].ch, &tree[i].freq);
+
+        tree[i].left = -1;
+        tree[i].right = -1;
+    }
+
+    size = n;
+
+    while (1)
+    {
+        min1 = min2 = -1;
+
+        for (i = 0; i < size; i++)
+        {
+            if (tree[i].freq == -1)
+                continue;
+
+            if (min1 == -1 ||
+                tree[i].freq < tree[min1].freq)
+            {
+                min2 = min1;
+                min1 = i;
+            }
+            else if (min2 == -1 ||
+                     tree[i].freq < tree[min2].freq)
+            {
+                min2 = i;
+            }
+        }
+
+        if (min2 == -1)
+            break;
+
+        tree[size].ch = '#';
+
+        tree[size].freq =
+            tree[min1].freq + tree[min2].freq;
+
+        tree[size].left = min1;
+        tree[size].right = min2;
+
+        tree[min1].freq = -1;
+        tree[min2].freq = -1;
+
+        size++;
+    }
+
+    printf("\nHuffman Codes:\n");
+
+    printCode(size - 1, code, 0);
+
+    return 0;
+}
+1. Accept characters and their frequencies.
+2. Create a leaf node for each character.
+3. Select two nodes having minimum frequencies.
+4. Combine them into a new node.
+5. Repeat until only one node remains.
+6. Traverse the Huffman tree:
+   - Left edge = 0
+   - Right edge = 1
+7. Display Huffman codes
+
+- TC: O(n²) – finding minimum frequencies using linear search.
+- SC: O(n) – storing Huffman tree nodes

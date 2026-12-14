@@ -1,0 +1,62 @@
+#include <stdio.h>
+
+int max(int a, int b)
+{
+    return (a > b) ? a : b;
+}
+
+int main()
+{
+    int n, W;
+
+    int p[20], w[20];
+    int dp[20][100];
+
+    printf("Enter number of items: ");
+    scanf("%d", &n);
+
+    for (int i = 1; i <= n; i++)
+    {
+        printf("Enter profit and weight: ");
+        scanf("%d %d", &p[i], &w[i]);
+    }
+
+    printf("Enter capacity: ");
+    scanf("%d", &W);
+
+    for (int i = 0; i <= n; i++)
+    {
+        for (int j = 0; j <= W; j++)
+        {
+            if (i == 0 || j == 0)
+                dp[i][j] = 0;
+
+            else if (w[i] <= j)
+                dp[i][j] = max(
+                    p[i] + dp[i-1][j-w[i]],
+                    dp[i-1][j]
+                );
+
+            else
+                dp[i][j] = dp[i-1][j];
+        }
+    }
+
+    printf("Maximum Profit = %d", dp[n][W]);
+
+    return 0;
+}
+1. ccept number of items.
+2. Accept profit and weight of each item.
+3. Accept knapsack capacity.
+4. Create a DP table.
+5. If item weight is less than capacity, choose maximum of:
+   - Including the item.
+   - Excluding the item.
+6. Otherwise, exclude the item.
+7. Display maximum profit.
+- TC: O(n × W)
+- SC: O(n × W)
+Where:
+- n = Number of items.
+- W = Knapsack capacity.

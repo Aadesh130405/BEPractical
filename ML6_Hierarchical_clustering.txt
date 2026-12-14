@@ -1,0 +1,152 @@
+
+# Import required libraries---------------------------
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+# Load dataset---------------------------
+df = pd.read_csv("sales_data_sample.csv", encoding="Latin1")
+
+# Display first 5 rows
+df.head()
+
+# Check dataset information
+df.info()
+
+# Select numerical columns---------------------------
+X = df[['QUANTITYORDERED', 'SALES']]
+
+# Handle missing values--------------------------
+X = X.fillna(X.median())
+
+# Standardize the data---------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Find optimal number of clusters using Elbow Method-------------------------
+wcss = []
+
+for i in range(1, 11):
+    kmeans = KMeans(n_clusters=i, random_state=42, n_init=10)
+    kmeans.fit(X_scaled)
+    wcss.append(kmeans.inertia_)
+
+# Plot Elbow graph-------------------
+plt.plot(range(1, 11), wcss, marker='o')
+plt.title("Elbow Method")
+plt.xlabel("Number of Clusters")
+plt.ylabel("WCSS")
+plt.show()
+
+# Create dendrogram using a sample of 100 records--------------------------
+sample = X_scaled[:100]
+
+plt.figure(figsize=(10, 5))
+
+dend = linkage(sample, method='ward')
+dendrogram(dend)
+
+plt.title("Dendrogram")
+plt.xlabel("Data Points")
+plt.ylabel("Euclidean Distance")
+plt.show()
+
+# Apply Hierarchical Clustering---------------------------------
+hc = AgglomerativeClustering(
+    n_clusters=3,
+    linkage='ward'
+)
+
+# Assign clusters--------------------------------
+df['Cluster'] = hc.fit_predict(X_scaled)
+
+# Display clustered data-------------------------
+print(df[['QUANTITYORDERED', 'SALES', 'Cluster']].head())
+
+# Visualize clusters------------------------
+plt.figure(figsize=(8, 5))
+
+sns.scatterplot(
+    x=X['QUANTITYORDERED'],
+    y=X['SALES'],
+    hue=df['Cluster'],
+    palette='viridis'
+)
+
+plt.title("Hierarchical Clustering")
+plt.xlabel("Quantity Ordered")
+plt.ylabel("Sales")
+plt.show()
+
+1. Import required libraries.
+2. Load the sales dataset.
+3. Select numerical features.
+4. Normalize the data.
+5. Apply K-Means for different values of K.
+6. Calculate WCSS for each K.
+7. Plot the Elbow graph.
+8. Select the optimal number of clusters.
+9. Apply K-Means and Hierarchical Clustering.
+10. Display cluster labels.
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, AgglomerativeClustering
+
+# Load dataset
+df = pd.read_csv("sales_data_sample.csv", encoding="latin1")
+
+# Select numerical columns
+X = df.select_dtypes(include=['int64', 'float64'])
+
+# Remove missing values
+X = X.fillna(X.mean())
+
+# Normalize data
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# Elbow Method
+wcss = []
+
+for i in range(1, 11):
+
+    model = KMeans(n_clusters=i, random_state=42, n_init=10)
+
+    model.fit(X)
+
+    wcss.append(model.inertia_)
+
+# Plot Elbow Graph
+plt.plot(range(1, 11), wcss, marker='o')
+
+plt.xlabel("Number of Clusters")
+plt.ylabel("WCSS")
+
+plt.title("Elbow Method")
+
+plt.show()
+
+# K-Means Clustering
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+
+kmeans_labels = kmeans.fit_predict(X)
+
+print("K-Means Clusters:")
+print(kmeans_labels)
+
+# Hierarchical Clustering
+hc = AgglomerativeClustering(n_clusters=3)
+
+hc_labels = hc.fit_predict(X)
+
+print("\nHierarchical Clusters:")
+print(hc_labels)

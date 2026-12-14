@@ -1,0 +1,81 @@
+# Gradient Descent
+
+x = 2
+learning_rate = 0.1
+iterations = 100
+
+for i in range(iterations):
+
+    # Derivative of function
+    gradient = 2 * (x + 3)
+
+    # Update x
+    x = x - learning_rate * gradient
+
+# Calculate minimum value
+y = (x + 3) ** 2
+
+print("Minimum x =", x)
+print("Minimum y =", y)
+
+1. Start with initial value x = 2.
+2. Define the function y = (x+3)².
+3. Calculate derivative: dy/dx = 2(x+3).
+4. Update x using the gradient descent formula.
+5. Repeat until the minimum is reached.
+6. Display the minimum value of x and y
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+#Implement Gradient Descent---------------------
+# Define the function
+def function(x):
+    return x**2
+
+# Define the derivative
+def derivative(x):
+    return 2*x
+
+# Initialize parameters
+x = 10
+learning_rate = 0.1
+epochs = 20
+
+# Store values for plotting
+x_values = []
+y_values = []
+
+# Gradient Descent Algorithm
+for i in range(epochs):
+
+    gradient = derivative(x)
+
+    x = x - learning_rate * gradient
+
+    x_values.append(x)
+    y_values.append(function(x))
+
+    print("Iteration:", i+1, "x =", x, "f(x) =", function(x))
+
+print("\nMinimum value of x:", x)
+print("Minimum value of function:", function(x))
+
+
+#plot the graph-----------------------------
+# Plot the function
+x_range = np.linspace(-10, 10, 100)
+y_range = function(x_range)
+
+plt.plot(x_range, y_range, label="f(x) = x²")
+
+# Plot gradient descent steps
+plt.scatter(x_values, y_values, color='red', label="Gradient Descent")
+
+plt.xlabel("x")
+plt.ylabel("f(x)")
+plt.title("Gradient Descent Algorithm")
+plt.legend()
+plt.grid()
+plt.show()

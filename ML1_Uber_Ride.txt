@@ -1,0 +1,135 @@
+
+# 1. Import Libraries------------
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 2. Load Dataset--------------
+df = pd.read_csv("uber.csv")
+
+# 3. Data Preprocessing-------------
+df = df.drop(['Unnamed: 0', 'key'], axis=1, errors='ignore')
+
+# Remove missing values---------------
+df = df.dropna()
+
+# Convert pickup_datetime into datetime format----------------
+df['pickup_datetime'] = pd.to_datetime(
+    df['pickup_datetime'], errors='coerce'
+)
+df = df.dropna()
+
+# Extract date and time features---------------
+df['hour'] = df.pickup_datetime.dt.hour
+df['day'] = df.pickup_datetime.dt.day
+df['month'] = df.pickup_datetime.dt.month
+df['year'] = df.pickup_datetime.dt.year
+df['dayofweek'] = df.pickup_datetime.dt.dayofweek
+
+# Drop datetime column----------------
+df = df.drop('pickup_datetime', axis=1)
+
+# 4. Identify Outliers using Boxplot--------------------
+df[['fare_amount']].plot(kind='box')
+plt.show()
+
+# Remove outliers using IQR method
+Q1 = df['fare_amount'].quantile(0.25)
+Q3 = df['fare_amount'].quantile(0.75)
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+df['fare_amount'] = df['fare_amount'].clip(lower, upper)
+
+# 5. Calculate Distance using Haversine Formula-------------------
+
+lat1 = np.radians(df['pickup_latitude'])
+lon1 = np.radians(df['pickup_longitude'])
+lat2 = np.radians(df['dropoff_latitude'])
+lon2 = np.radians(df['dropoff_longitude'])
+
+a = np.sin((lat2-lat1)/2)**2 + np.cos(lat1)*np.cos(lat2)*np.sin((lon2-lon1)/2)**2
+
+df['dist_travel_km'] = 6371 * 2 * np.arcsin(np.sqrt(a))
+
+# Remove incorrect distances and coordinates-----------------
+df = df[
+    (df['dist_travel_km'] >= 1) &
+    (df['dist_travel_km'] <= 130) &
+    (df['pickup_latitude'].between(-90, 90)) &
+    (df['dropoff_latitude'].between(-90, 90)) &
+    (df['pickup_longitude'].between(-180, 180)) &
+    (df['dropoff_longitude'].between(-180, 180)) &
+    (df['fare_amount'] > 0) &
+    (df['passenger_count'].between(1, 6))
+]
+
+# 6. Correlation Analysis--------------------
+plt.figure(figsize=(10, 6))
+sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm')
+plt.title("Correlation Heatmap")
+plt.show()
+
+# 7. Select Features and Target-----------------------
+X = df[['pickup_longitude', 'pickup_latitude',
+        'dropoff_longitude', 'dropoff_latitude',
+        'passenger_count', 'hour', 'day', 'month',
+        'year', 'dayofweek', 'dist_travel_km']]
+
+y = df['fare_amount']
+
+# 8. Split Dataset--------------------
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.33, random_state=42
+)
+
+# 9. Linear Regression---------------------
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+
+lr = LinearRegression()
+lr.fit(X_train, y_train)
+
+y_pred = lr.predict(X_test)
+
+print("Linear Regression Results")
+print("R2 Score:", r2_score(y_test, y_pred))
+print("RMSE:", np.sqrt(mean_squared_error(y_test, y_pred)))
+print("MAE:", mean_absolute_error(y_test, y_pred))
+
+# 10. Random Forest Regression-------------------------
+from sklearn.ensemble import RandomForestRegressor
+
+rf = RandomForestRegressor(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+
+y_pred_rf = rf.predict(X_test)
+
+print("\nRandom Forest Results")
+print("R2 Score:", r2_score(y_test, y_pred_rf))
+print("RMSE:", np.sqrt(mean_squared_error(y_test, y_pred_rf)))
+print("MAE:", mean_absolute_error(y_test, y_pred_rf))
+
+1. Import required libraries.
+2. Load the Uber fare dataset.
+3. Remove missing and duplicate values.
+4. Identify and remove outliers.
+5. Calculate correlation between numerical features.
+6. Separate input features and target variable.
+7. Split data into training and testing sets.
+8. Train Linear Regression and Random Forest models.
+9. Calculate R² score and RMSE.
+10. Compare both models.
+inear Regression	O(n × m² + m³) for normal equation; solver-dependent	O(nm + m²)
+Random Forest	Depends on trees and samples; approximately O(T × n × m log n)	O(T × n) approximately
+
+
+Where:
+- n = Number of records.
+- m = Number of features.
+- T = Number of trees.

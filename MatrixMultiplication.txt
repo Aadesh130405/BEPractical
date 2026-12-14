@@ -1,0 +1,80 @@
+#include <stdio.h>
+#include <pthread.h>
+
+int A[10][10], B[10][10], C[10][10];
+int r1, c1, r2, c2;
+
+void *multiply(void *arg)
+{
+    int row = *(int *)arg;
+
+    for (int j = 0; j < c2; j++)
+    {
+        C[row][j] = 0;
+
+        for (int k = 0; k < c1; k++)
+            C[row][j] += A[row][k] * B[k][j];
+    }
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t t[10];
+    int id[10];
+
+    printf("Enter rows and columns of A: ");
+    scanf("%d %d", &r1, &c1);
+
+    printf("Enter rows and columns of B: ");
+    scanf("%d %d", &r2, &c2);
+
+    if (c1 != r2 || r1 > 10 || c2 > 10)
+    {
+        printf("Invalid dimensions");
+        return 0;
+    }
+
+    printf("Enter matrix A:\n");
+
+    for (int i = 0; i < r1; i++)
+        for (int j = 0; j < c1; j++)
+            scanf("%d", &A[i][j]);
+
+    printf("Enter matrix B:\n");
+
+    for (int i = 0; i < r2; i++)
+        for (int j = 0; j < c2; j++)
+            scanf("%d", &B[i][j]);
+
+    for (int i = 0; i < r1; i++)
+    {
+        id[i] = i;
+        pthread_create(&t[i], NULL, multiply, &id[i]);
+    }
+
+    for (int i = 0; i < r1; i++)
+        pthread_join(t[i], NULL);
+
+    printf("\nResultant Matrix:\n");
+
+    for (int i = 0; i < r1; i++)
+    {
+        for (int j = 0; j < c2; j++)
+            printf("%d ", C[i][j]);
+
+        printf("\n");
+    }
+
+    return 0;
+}
+1. Accept two matrices A and B.
+2. Check matrix dimensions.
+3. Create a thread for each row of the result matrix.
+4. Each thread calculates one row.
+5. Multiply corresponding elements and add them.
+6. Display the resultant matrix
+For two N × N matrices:
+- TC: O(N³) total work.
+- SC: O(N²) for result matrix, excluding input matrices and thread overhead.

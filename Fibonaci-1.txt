@@ -1,0 +1,53 @@
+#include <stdio.h>
+
+// Recursive Fibonacci
+int fib(int n)
+{
+    if (n <= 1)
+        return n;
+
+    return fib(n - 1) + fib(n - 2);
+}
+
+// Non-recursive Fibonacci
+void iterative(int n)
+{
+    int a = 0, b = 1, c;
+
+    printf("\nNon-Recursive: ");
+
+    for (int i = 0; i < n; i++)
+    {
+        printf("%d ", a);
+
+        c = a + b;
+        a = b;
+        b = c;
+    }
+}
+
+int main()
+{
+    int n;
+
+    printf("Enter number of terms: ");
+    scanf("%d", &n);
+
+    printf("Recursive: ");
+
+    for (int i = 0; i < n; i++)
+        printf("%d ", fib(i));
+
+    iterative(n);
+
+    return 0;
+}
+Algorithm
+1. Start.
+2. Accept the number of terms n.
+3. Use a recursive function to calculate Fibonacci numbers.
+4. Use a loop to calculate Fibonacci numbers iteratively.
+5. Display both results.
+6. Stop.
+Recursive	O(2ⁿ)	O(n)
+Non-recursive	O(n)	O(1)
